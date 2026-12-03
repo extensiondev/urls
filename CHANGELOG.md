@@ -1,5 +1,15 @@
 # @extension.dev/urls
 
+## Unreleased
+
+- Breaking: `RESERVED_PROJECT_SLUGS` no longer carries the mint list. A
+  project slug always sits after its workspace, so first-segment names such
+  as `hello`, `new` or `import` are valid project names again. A project is
+  refused only `settings`, `api`, `assets`, `chromium`, `mocks` and
+  `catalog`, the names a fixed address holds in the project slot.
+- Added `RESERVED_PROJECT_SLUG_REASONS` and `reservedProjectSlugMessage`,
+  which names the page a refused project name would collide with.
+
 ## 0.8.6
 
 - One preview link contract. `previewSharePath(id, { engine, surface })`

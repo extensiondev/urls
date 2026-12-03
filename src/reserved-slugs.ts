@@ -42,13 +42,19 @@
 /* @invariant
  * The mint list is the irreversible half of this file and it only ever grows.
  *
- * A slug that escapes into a workspace or project record becomes a URL people
- * keep, so a name the fork and creation unification needs later cannot be
- * reclaimed from a customer once minted. This set is every first segment the
- * code and console routing layers own or will own under the unified
- * :ws/:proj grammar, and both of www's creation doors refuse it at mint time
- * for BOTH record kinds. Entries never leave; retiring a route does not free
- * its name, for the same reason `intelligence` stays below.
+ * A slug that escapes into a workspace record becomes a URL people keep, so a
+ * name the fork and creation unification needs later cannot be reclaimed from
+ * a customer once minted. This set is every first segment the code and console
+ * routing layers own or will own under the unified :ws/:proj grammar, and
+ * www's workspace door refuses it at mint time. Entries never leave; retiring
+ * a route does not free its name, for the same reason `intelligence` stays
+ * below.
+ *
+ * It is a list of FIRST segments, so it does not reach projects. A project
+ * slug is scoped to its workspace and only ever sits after one, and Cezar
+ * ruled on 2026-12-03 that a project may take any well-formed name: a project
+ * called `hello` lives at `/<workspace>/hello`, which no first-segment route
+ * can shadow.
  */
 export const RESERVED_MINT_SLUGS: ReadonlySet<string> = new Set([
   "ai",
@@ -165,26 +171,60 @@ export function isReservedWorkspaceSlug(slug: string): boolean {
 }
 
 /* @invariant
- * A project slug is the segment after the workspace on the console and the
- * FIRST path segment on the workspace's own userland host, so it shadows the
- * same routing surface a workspace slug does plus the project pages the
- * console serves beside it. `mocks` is carried over from the list www grew
- * locally before this file became the one home; it stays for the same
- * no-entry-ever-leaves rule as everything else.
+ * A PROJECT SLUG IS REFUSED ONLY WHERE A FIXED ADDRESS ALREADY SITS IN ITS
+ * SLOT.
  *
- * `catalog` is a registry path, not a route. The platform publishes the
- * templates catalog for the curated workspace at
- * `<workspace>/catalog/...` on registry.extension.land, the same segment a
- * project's own objects occupy at `<workspace>/<project>/...`, so a project
- * named catalog would write into the catalog's namespace and the catalog
- * would read that project's builds back as templates.
+ * A project slug is the segment after the workspace on the console and on
+ * the registry, and the FIRST path segment on the workspace's own userland
+ * host. Each name below is a fixed address that occupies exactly that slot
+ * today, read off the route tables that serve it, and nothing else is
+ * refused: the workspace list above guards first segments, which a project
+ * never holds.
+ *
+ * - `settings`: console's `/:workspace/settings` and
+ *   `/:workspace/settings/:section` (console routes.ts) would render the
+ *   workspace settings in place of the project.
+ * - `api`: `<workspace>.extension.dev/api/` is where userland's server
+ *   functions answer (userland vercel.json), so the project page would never
+ *   be reached.
+ * - `assets`: `<workspace>.extension.dev/assets/` is userland's own bundle
+ *   and is rewritten to a missing-asset answer (userland vercel.json).
+ * - `chromium`: `<workspace>.extension.dev/chromium/tables/` is proxied to
+ *   the browser tables (userland vercel.json), which would swallow that
+ *   project's `tables` channel.
+ * - `mocks`: `<workspace>.extension.dev/mocks/` is userland's sample data
+ *   directory (userland public/ and its dev server).
+ * - `catalog`: the templates catalog is published at `<workspace>/catalog/`
+ *   on registry.extension.land, the slot a project's objects take, so a
+ *   project named catalog would write into the catalog's namespace.
+ *
+ * `console.extension.dev` and `userland` specs assert their route tables
+ * against this set, so a new fixed address in a project slot goes red there
+ * until it is named here.
  */
-export const RESERVED_PROJECT_SLUGS: ReadonlySet<string> = new Set([
-  ...RESERVED_MINT_SLUGS,
-  "catalog",
-  "mocks",
-]);
+export const RESERVED_PROJECT_SLUG_REASONS: Readonly<Record<string, string>> =
+  Object.freeze({
+    settings: "every workspace's settings page lives at /<workspace>/settings",
+    api: "every workspace's project host answers its server calls at /api",
+    assets: "every workspace's project host serves its own files at /assets",
+    chromium:
+      "every workspace's project host serves the browser tables at /chromium",
+    mocks: "every workspace's project host keeps its sample data at /mocks",
+    catalog:
+      "the templates catalog is published under <workspace>/catalog on the registry",
+  });
+
+export const RESERVED_PROJECT_SLUGS: ReadonlySet<string> = new Set(
+  Object.keys(RESERVED_PROJECT_SLUG_REASONS),
+);
 
 export function isReservedProjectSlug(slug: string): boolean {
   return RESERVED_PROJECT_SLUGS.has(String(slug || "").trim().toLowerCase());
+}
+
+export function reservedProjectSlugMessage(slug: string): string | null {
+  const name = String(slug || "").trim().toLowerCase();
+  if (!RESERVED_PROJECT_SLUGS.has(name)) return null;
+
+  return `A project cannot be named "${name}" because ${RESERVED_PROJECT_SLUG_REASONS[name]}. Pick another name.`;
 }

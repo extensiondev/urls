@@ -7,6 +7,7 @@ import {
   RESERVED_WORKSPACE_SLUGS,
   isReservedProjectSlug,
   isReservedWorkspaceSlug,
+  reservedProjectSlugMessage,
 } from "../reserved-slugs";
 
 const BOARD_MINT_LIST = [
@@ -152,12 +153,10 @@ describe("the mint list the board called irreversible", () => {
     }
   });
 
-  it("reaches both record kinds, so neither creation door can mint one", () => {
+  it("reaches the workspace door for every name", () => {
     for (const slug of BOARD_MINT_LIST) {
       expect(RESERVED_WORKSPACE_SLUGS.has(slug), slug).toBe(true);
-      expect(RESERVED_PROJECT_SLUGS.has(slug), slug).toBe(true);
       expect(isReservedWorkspaceSlug(slug), slug).toBe(true);
-      expect(isReservedProjectSlug(slug), slug).toBe(true);
     }
   });
 
@@ -165,29 +164,39 @@ describe("the mint list the board called irreversible", () => {
     expect(RESERVED_MINT_SLUGS.size).toBeGreaterThanOrEqual(
       BOARD_MINT_LIST.length,
     );
-    expect(RESERVED_PROJECT_SLUGS.size).toBeGreaterThan(
-      RESERVED_MINT_SLUGS.size - 1,
-    );
   });
+});
 
-  it("keeps the project reservations www grew before this file was the home", () => {
-    for (const slug of ["settings", "api", "assets", "mocks"]) {
-      expect(isReservedProjectSlug(slug), slug).toBe(true);
+describe("isReservedProjectSlug", () => {
+  it("lets a project take any first-segment name, since it never holds one", () => {
+    for (const slug of ["hello", "new", "import", "drafts", "builds", "login", "docs"]) {
+      expect(isReservedProjectSlug(slug), slug).toBe(false);
+      expect(reservedProjectSlugMessage(slug), slug).toBeNull();
     }
   });
 
-  it("refuses catalog, the registry segment the templates catalog publishes under", () => {
-    for (const value of ["catalog", "CATALOG", "  Catalog  "]) {
-      expect(isReservedProjectSlug(value), value).toBe(true);
-    }
-    expect(RESERVED_PROJECT_SLUGS.has("catalog")).toBe(true);
+  it("refuses exactly the names a fixed address holds in the project slot", () => {
+    expect([...RESERVED_PROJECT_SLUGS].sort()).toEqual([
+      "api",
+      "assets",
+      "catalog",
+      "chromium",
+      "mocks",
+      "settings",
+    ]);
   });
 
   it("refuses a reserved project slug however it is typed", () => {
-    for (const value of ["drafts", "DRAFTS", "  Drafts  "]) {
-      expect(isReservedProjectSlug(value)).toBe(true);
+    for (const value of ["settings", "SETTINGS", "  Catalog  "]) {
+      expect(isReservedProjectSlug(value), value).toBe(true);
     }
     expect(isReservedProjectSlug("my-extension")).toBe(false);
     expect(isReservedProjectSlug("")).toBe(false);
+  });
+
+  it("names the page that holds the address when it refuses", () => {
+    expect(reservedProjectSlugMessage(" Settings ")).toBe(
+      'A project cannot be named "settings" because every workspace\'s settings page lives at /<workspace>/settings. Pick another name.',
+    );
   });
 });
