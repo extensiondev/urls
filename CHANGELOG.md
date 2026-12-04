@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added `themesArtifactPath(artifactId, source?)`, the theme editor link
+  that opens a shared build by its artifact id.
 - Breaking: `RESERVED_PROJECT_SLUGS` no longer carries the mint list. A
   project slug always sits after its workspace, so first-segment names such
   as `hello`, `new` or `import` are valid project names again. A project is

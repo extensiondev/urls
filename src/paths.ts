@@ -125,6 +125,11 @@ export function inspectTabPath(tab: InspectTab = "preview"): string {
 }
 
 
+export function themesArtifactPath(artifactId: string, source?: string): string {
+  return withQuery("/", { artifact: artifactId, source });
+}
+
+
 export const PREVIEW_ENGINES = ["chromium", "firefox"] as const;
 
 export type PreviewEngine = (typeof PREVIEW_ENGINES)[number];

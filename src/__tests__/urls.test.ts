@@ -11,6 +11,7 @@ import {
   previewLocalPath,
   previewSharePath,
   templateTabPath,
+  themesArtifactPath,
   wwwImportPath,
   wwwNewPath,
 } from "../paths";
@@ -107,6 +108,12 @@ describe("paths", () => {
       "/import?template=react&private=true",
     );
     expect(wwwNewPath({ template: "react", repo: "" })).toBe("/new?template=react");
+  });
+
+  it("opens a shared artifact in the theme editor and names where it came from", () => {
+    expect(themesArtifactPath("gen_ab", "mcp")).toBe("/?artifact=gen_ab&source=mcp");
+    expect(themesArtifactPath("gen_ab")).toBe("/?artifact=gen_ab");
+    expect(themesArtifactPath("a&source=x")).toBe("/?artifact=a%26source%3Dx");
   });
 
   it("keeps the bare preview share link when no options are given", () => {

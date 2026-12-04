@@ -98,6 +98,16 @@ previewLocalPath("preview://build/L3RtcC9kaXN0", { surface: "popup" });
 // -> "/?url=preview%3A%2F%2Fbuild%2FL3RtcC9kaXN0&surface=popup"
 ```
 
+A shared build that carries a Chrome theme opens in the theme editor by its
+artifact id, with the caller named in `source`:
+
+```ts
+import { themesArtifactPath } from "@extension.dev/urls/paths";
+
+themesArtifactPath("gen_ab", "mcp");
+// -> "/?artifact=gen_ab&source=mcp"
+```
+
 Set a single local override and every unset origin follows it to the dev proxy:
 
 ```ts
