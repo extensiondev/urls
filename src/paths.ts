@@ -126,7 +126,7 @@ export function inspectTabPath(tab: InspectTab = "preview"): string {
 
 
 export function themesArtifactPath(artifactId: string, source?: string): string {
-  return withQuery("/", { artifact: artifactId, source });
+  return withQuery("/chromium", { artifact: artifactId, source });
 }
 
 

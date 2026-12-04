@@ -105,7 +105,7 @@ artifact id, with the caller named in `source`:
 import { themesArtifactPath } from "@extension.dev/urls/paths";
 
 themesArtifactPath("gen_ab", "mcp");
-// -> "/?artifact=gen_ab&source=mcp"
+// -> "/chromium?artifact=gen_ab&source=mcp"
 ```
 
 Set a single local override and every unset origin follows it to the dev proxy:
