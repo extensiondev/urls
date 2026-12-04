@@ -215,12 +215,12 @@ export function previewSharePath(
   previewId: string,
   options?: PreviewLinkOptions,
 ): string {
-  return `/?preview=${seg(previewId)}${previewLinkTail(options)}`;
+  return `/chromium?preview=${seg(previewId)}${previewLinkTail(options)}`;
 }
 
 export function previewLocalPath(
   localUrl: string,
   options?: PreviewLinkOptions,
 ): string {
-  return `/?url=${seg(localUrl)}${previewLinkTail(options)}`;
+  return `/chromium?url=${seg(localUrl)}${previewLinkTail(options)}`;
 }

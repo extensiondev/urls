@@ -117,23 +117,23 @@ describe("paths", () => {
   });
 
   it("keeps the bare preview share link when no options are given", () => {
-    expect(previewSharePath("gen_ab")).toBe("/?preview=gen_ab");
-    expect(previewSharePath("gen_ab", {})).toBe("/?preview=gen_ab");
+    expect(previewSharePath("gen_ab")).toBe("/chromium?preview=gen_ab");
+    expect(previewSharePath("gen_ab", {})).toBe("/chromium?preview=gen_ab");
     expect(previewSharePath("gen_ab", { engine: undefined, surface: "" })).toBe(
-      "/?preview=gen_ab",
+      "/chromium?preview=gen_ab",
     );
-    expect(previewSharePath("a&engine=firefox")).toBe("/?preview=a%26engine%3Dfirefox");
+    expect(previewSharePath("a&engine=firefox")).toBe("/chromium?preview=a%26engine%3Dfirefox");
   });
 
   it("carries engine and canonical surface on share and local preview links", () => {
     expect(previewSharePath("gen_ab", { engine: "firefox", surface: "sidebar" })).toBe(
-      "/?preview=gen_ab&engine=firefox&surface=side-panel",
+      "/chromium?preview=gen_ab&engine=firefox&surface=side-panel",
     );
     expect(previewSharePath("gen_ab", { surface: "popup" })).toBe(
-      "/?preview=gen_ab&surface=popup",
+      "/chromium?preview=gen_ab&surface=popup",
     );
     const local = "preview://build/L3RtcC9kaXN0";
-    expect(previewLocalPath(local)).toBe(`/?url=${encodeURIComponent(local)}`);
+    expect(previewLocalPath(local)).toBe(`/chromium?url=${encodeURIComponent(local)}`);
     const linked = new URL(
       previewLocalPath(local, { engine: "chromium", surface: "New_Tab" }),
       "https://preview.extension.dev",

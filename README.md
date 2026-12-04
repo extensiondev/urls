@@ -89,13 +89,13 @@ engine or surface no preview can open throws instead of opening the default:
 import { previewLocalPath, previewSharePath } from "@extension.dev/urls/paths";
 
 previewSharePath("gen_ab");
-// -> "/?preview=gen_ab"
+// -> "/chromium?preview=gen_ab"
 
 previewSharePath("gen_ab", { engine: "firefox", surface: "sidebar" });
-// -> "/?preview=gen_ab&engine=firefox&surface=side-panel"
+// -> "/chromium?preview=gen_ab&engine=firefox&surface=side-panel"
 
 previewLocalPath("preview://build/L3RtcC9kaXN0", { surface: "popup" });
-// -> "/?url=preview%3A%2F%2Fbuild%2FL3RtcC9kaXN0&surface=popup"
+// -> "/chromium?url=preview%3A%2F%2Fbuild%2FL3RtcC9kaXN0&surface=popup"
 ```
 
 A shared build that carries a Chrome theme opens in the theme editor by its

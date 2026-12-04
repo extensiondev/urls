@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `previewSharePath` and `previewLocalPath` now build `/chromium?preview=`
+  and `/chromium?url=` links, the page preview serves, so a share link
+  opens in one round trip instead of a 307 from `/`.
 - Added `themesArtifactPath(artifactId, source?)`, the theme editor link
   that opens a shared build by its artifact id on the editor's `/chromium`
   page.
