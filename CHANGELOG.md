@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `scoreboard` is a reserved workspace slug, since www serves the public
+  scoreboard at `/scoreboard`.
 - `previewSharePath` and `previewLocalPath` now build `/chromium?preview=`
   and `/chromium?url=` links, the page preview serves, so a share link
   opens in one round trip instead of a 307 from `/`.
