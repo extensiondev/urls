@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `store` and `stores` are reserved workspace slugs, since console serves
+  `/stores` as the shortcut to a person's store listings (Cezar, 2026-12-16).
 - `scoreboard` is a reserved workspace slug, since www serves the public
   scoreboard at `/scoreboard`.
 - `previewSharePath` and `previewLocalPath` now build `/chromium?preview=`
