@@ -232,7 +232,7 @@ export function reservedProjectSlugMessage(slug: string): string | null {
   return `A project cannot be named "${name}" because ${RESERVED_PROJECT_SLUG_REASONS[name]}. Pick another name.`;
 }
 
-/*
+/* @invariant
  * Names refused only when a new username, workspace or project is created.
  * They are kept out of the routing lists above on purpose: those lists decide
  * where an address is served, so adding a name there would take the page
@@ -343,7 +343,7 @@ export type NewNameKind = "username" | "workspace" | "project";
 
 export type NewNameRefusal = "trust" | "brand" | "lookalike";
 
-/*
+/* @invariant
  * Why a new name of this kind is refused, or null when it is free to take.
  * Trust words and third-party brands are refused for every kind. For a person
  * or a workspace, whose name is the first thing an address shows, a trust
