@@ -7,6 +7,7 @@ import {
   RESERVED_WORKSPACE_SLUGS,
   isReservedProjectSlug,
   isReservedWorkspaceSlug,
+  newNameRefusal,
   reservedProjectSlugMessage,
 } from "../reserved-slugs";
 
@@ -204,5 +205,55 @@ describe("isReservedProjectSlug", () => {
     expect(reservedProjectSlugMessage(" Settings ")).toBe(
       'A project cannot be named "settings" because every workspace\'s settings page lives at /<workspace>/settings. Pick another name.',
     );
+  });
+});
+
+describe("newNameRefusal", () => {
+  it("refuses sign-in, payment and trust words for every kind of name", () => {
+    for (const kind of ["username", "workspace", "project"] as const) {
+      for (const value of ["billing", "verify", "oauth", "SSO", "dmca", "noreply", "password", "invoice"]) {
+        expect(newNameRefusal(value, kind), `${kind} ${value}`).toBe("trust");
+      }
+    }
+  });
+
+  it("refuses third-party brands for every kind of name", () => {
+    for (const kind of ["username", "workspace", "project"] as const) {
+      for (const value of ["google", "chrome", "stripe", "openai", "anthropic", "claude", "github"]) {
+        expect(newNameRefusal(value, kind), `${kind} ${value}`).toBe("brand");
+      }
+    }
+  });
+
+  it("refuses lookalikes of our own name for people and workspaces, never for a project", () => {
+    for (const value of ["extensi0n", "ext3nsion-dev", "extensl0ndev", "extension--dev", "extensiondev-support", "extension-dev-team"]) {
+      expect(newNameRefusal(value, "workspace"), value).toBe("lookalike");
+      expect(newNameRefusal(value, "username"), value).toBe("lookalike");
+      expect(newNameRefusal(value, "project"), value).toBeNull();
+    }
+  });
+
+  it("refuses a person or workspace name that carries our name anywhere, or spells a brand or trust word with lookalikes", () => {
+    for (const value of ["the-extensiondev", "official-extensiondev", "extensionjs-team", "extensionland-support", "xtensiondev"]) {
+      expect(newNameRefusal(value, "workspace"), value).toBe("lookalike");
+    }
+    for (const [value, refusal] of [["g00gle", "brand"], ["paypa1", "brand"], ["cl4ude", "brand"], ["l0gin", "trust"], ["bi11ing", "trust"]] as const) {
+      expect(newNameRefusal(value, "username"), value).toBe(refusal);
+      expect(newNameRefusal(value, "project"), value).toBeNull();
+    }
+  });
+
+  it("allows ordinary names, including ones that only contain a refused word", () => {
+    for (const value of ["acme", "cezaraugusto", "chrome-tab-saver", "github-notifier", "my-extension", "extensions", "pay-later-app"]) {
+      expect(newNameRefusal(value, "workspace"), value).toBeNull();
+      expect(newNameRefusal(value, "project"), value).toBeNull();
+    }
+  });
+
+  it("leaves the routing lists alone, so an existing holder keeps its address", () => {
+    for (const value of ["google", "billing", "stripe"]) {
+      expect(isReservedWorkspaceSlug(value)).toBe(false);
+      expect(isReservedProjectSlug(value)).toBe(false);
+    }
   });
 });

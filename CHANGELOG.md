@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added `newNameRefusal(slug, kind)` and `newNameRefusalMessage`, the names
+  refused when a new username, workspace or project is created: sign-in,
+  payment and trust words, third-party brands, and for people and
+  workspaces any lookalike of extension.dev's own name. The routing lists
+  are unchanged, so a name held before stays served.
 - `store` and `stores` are reserved workspace slugs, since console serves
   `/stores` as the shortcut to a person's store listings (Cezar, 2026-12-16).
 - `scoreboard` is a reserved workspace slug, since www serves the public

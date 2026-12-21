@@ -231,3 +231,152 @@ export function reservedProjectSlugMessage(slug: string): string | null {
 
   return `A project cannot be named "${name}" because ${RESERVED_PROJECT_SLUG_REASONS[name]}. Pick another name.`;
 }
+
+/*
+ * Names refused only when a new username, workspace or project is created.
+ * They are kept out of the routing lists above on purpose: those lists decide
+ * where an address is served, so adding a name there would take the page
+ * away from anyone who already holds it. A holder from before a word was
+ * added keeps its name; nothing here renames anyone.
+ */
+const TRUST_SLUGS: readonly string[] = [
+  "abuse",
+  "account",
+  "accounts",
+  "billing",
+  "checkout",
+  "dmca",
+  "email",
+  "hostmaster",
+  "invoice",
+  "invoices",
+  "legal",
+  "login",
+  "mail",
+  "no-reply",
+  "noreply",
+  "oauth",
+  "password",
+  "passwords",
+  "pay",
+  "payment",
+  "payments",
+  "postmaster",
+  "secure",
+  "security",
+  "sign-in",
+  "signin",
+  "sso",
+  "trust",
+  "verify",
+  "verification",
+  "webmaster",
+];
+
+const BRAND_SLUGS: readonly string[] = [
+  ...PLATFORM_IDENTITY_SLUGS.filter((slug) => slug !== "extension"),
+  "anthropic",
+  "apple",
+  "chatgpt",
+  "chrome",
+  "claude",
+  "cloudflare",
+  "edge",
+  "firefox",
+  "github",
+  "google",
+  "microsoft",
+  "mozilla",
+  "openai",
+  "paypal",
+  "safari",
+  "stripe",
+  "vercel",
+];
+
+export const REFUSED_NEW_NAME_SLUGS: ReadonlySet<string> = new Set([
+  ...TRUST_SLUGS,
+  ...BRAND_SLUGS,
+]);
+
+const TRUST_SET: ReadonlySet<string> = new Set(TRUST_SLUGS);
+const BRAND_SET: ReadonlySet<string> = new Set(BRAND_SLUGS);
+
+const LOOKALIKE_SWAPS: ReadonlyArray<[RegExp, string]> = [
+  [/rn/g, "m"],
+  [/vv/g, "w"],
+  [/0/g, "o"],
+  [/[1l|!]/g, "i"],
+  [/3/g, "e"],
+  [/4/g, "a"],
+  [/5/g, "s"],
+  [/7/g, "t"],
+  [/8/g, "b"],
+];
+
+function nameSkeleton(value: string): string {
+  let skeleton = value.toLowerCase();
+  for (const [from, to] of LOOKALIKE_SWAPS) skeleton = skeleton.replace(from, to);
+
+  return skeleton.replace(/[^a-z]/g, "");
+}
+
+const IDENTITY_SKELETONS: ReadonlySet<string> = new Set(
+  PLATFORM_IDENTITY_SLUGS.map(nameSkeleton),
+);
+
+const TRUST_SKELETONS: ReadonlySet<string> = new Set(TRUST_SLUGS.map(nameSkeleton));
+const BRAND_SKELETONS: ReadonlySet<string> = new Set(BRAND_SLUGS.map(nameSkeleton));
+
+const OUR_NAME_CORES: readonly string[] = ["xtensiondev", "xtensionjs", "xtensionland"].map(nameSkeleton);
+
+export type NewNameKind = "username" | "workspace" | "project";
+
+export type NewNameRefusal = "trust" | "brand" | "lookalike";
+
+/*
+ * Why a new name of this kind is refused, or null when it is free to take.
+ * Trust words and third-party brands are refused for every kind. For a person
+ * or a workspace, whose name is the first thing an address shows, a trust
+ * word or brand spelled with lookalike characters is refused too, and so is
+ * any name that carries our own name anywhere in it. A project always sits under its
+ * workspace, so a project called my-extension stays a valid name.
+ */
+export function newNameRefusal(
+  slug: string,
+  kind: NewNameKind,
+): NewNameRefusal | null {
+  const name = String(slug || "").trim().toLowerCase();
+  if (!name) return null;
+  if (TRUST_SET.has(name)) return "trust";
+  if (BRAND_SET.has(name)) return "brand";
+  if (kind === "project") return null;
+
+  const skeleton = nameSkeleton(name);
+
+  if (IDENTITY_SKELETONS.has(skeleton) || OUR_NAME_CORES.some((core) => skeleton.includes(core))) {
+    return "lookalike";
+  }
+  if (TRUST_SKELETONS.has(skeleton)) return "trust";
+  if (BRAND_SKELETONS.has(skeleton)) return "brand";
+
+  return null;
+}
+
+const NEW_NAME_REFUSAL_REASONS: Readonly<Record<NewNameRefusal, string>> = {
+  trust: "it reads like a sign-in, payment or support page",
+  brand: "it is the name of a company or product that is not yours",
+  lookalike: "it looks like extension.dev's own name",
+};
+
+export function newNameRefusalMessage(
+  slug: string,
+  kind: NewNameKind,
+): string | null {
+  const refusal = newNameRefusal(slug, kind);
+  if (!refusal) return null;
+
+  const name = String(slug || "").trim().toLowerCase();
+
+  return `"${name}" cannot be used as a ${kind} name because ${NEW_NAME_REFUSAL_REASONS[refusal]}. Pick another name.`;
+}
