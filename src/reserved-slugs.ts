@@ -111,6 +111,7 @@ export const RESERVED_WORKSPACE_SLUGS: ReadonlySet<string> = new Set([
   ...RESERVED_MINT_SLUGS,
   ...PLATFORM_IDENTITY_SLUGS,
   "about",
+  "acceptable-use",
   "account",
   "admin",
   "app",
