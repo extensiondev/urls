@@ -233,6 +233,18 @@ describe("newNameRefusal", () => {
     }
   });
 
+  it("refuses the browser makers, big brands and staff-like words Cezar named, exactly and not as part of a name", () => {
+    for (const value of ["opera", "brave", "samsung", "amazon", "meta"]) {
+      expect(newNameRefusal(value, "project"), value).toBe("brand");
+    }
+    for (const value of ["staff", "official", "root", "system"]) {
+      expect(newNameRefusal(value, "username"), value).toBe("trust");
+    }
+    for (const value of ["google-support", "brave-tabs", "metadata", "rooted"]) {
+      expect(newNameRefusal(value, "username"), value).toBeNull();
+    }
+  });
+
   it("refuses a person or workspace name that carries our name anywhere, or spells a brand or trust word with lookalikes", () => {
     for (const value of ["the-extensiondev", "official-extensiondev", "extensionjs-team", "extensionland-support", "xtensiondev"]) {
       expect(newNameRefusal(value, "workspace"), value).toBe("lookalike");
