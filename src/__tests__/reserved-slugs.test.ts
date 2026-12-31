@@ -103,7 +103,7 @@ describe("isReservedWorkspaceSlug", () => {
   });
 
   it("covers the www paths a workspace slug would shadow", () => {
-    for (const route of ["connect", "device", "github", "join", "scoreboard"]) {
+    for (const route of ["connect", "device", "github", "join", "ported", "scoreboard"]) {
       expect(RESERVED_WORKSPACE_SLUGS.has(route)).toBe(true);
     }
   });
