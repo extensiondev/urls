@@ -153,6 +153,7 @@ export const RESERVED_WORKSPACE_SLUGS: ReadonlySet<string> = new Set([
   "robots",
   "scoreboard",
   "security",
+  "sessions",
   "sign-in",
   "sign-up",
   "signin",

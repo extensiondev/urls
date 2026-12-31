@@ -145,8 +145,8 @@ describe("isReservedWorkspaceSlug", () => {
     expect(isReservedWorkspaceSlug("extensionboss")).toBe(false);
   });
 
-  it("keeps refusing fleet hostnames that no longer have an origins entry", () => {
-    for (const host of ["intelligence"]) {
+  it("keeps refusing fleet hostnames that have no origins entry", () => {
+    for (const host of ["intelligence", "sessions"]) {
       expect(Object.keys(PROD_ORIGINS)).not.toContain(host);
       expect(RESERVED_WORKSPACE_SLUGS.has(host)).toBe(true);
     }
